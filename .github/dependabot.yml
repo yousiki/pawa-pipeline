@@ -1,0 +1,31 @@
+# Weekly dependency updates. Minor and patch bumps are grouped into one PR per ecosystem and
+# merged automatically once CI passes (see the automerge job in workflows/ci.yml); majors stay
+# open for review. The nightly Rust toolchain (rust-toolchain.toml) and the Debian base image
+# (docker/Dockerfile) are bumped by hand.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Shanghai
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Shanghai
+    groups:
+      actions:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: ci
