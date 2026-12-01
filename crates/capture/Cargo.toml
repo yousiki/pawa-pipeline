@@ -19,7 +19,7 @@ backon = "1"
 # exposes neither; it does expose `process_group`, which is the half that sets the group up.
 libc = "0.2"
 # Offline-mode UUIDs are Java's `nameUUIDFromBytes`: a type-3 (MD5) UUID. Not a security use.
-md-5 = "0.10"
+md-5 = "0.11"
 rand = "0.10"
 
 [dev-dependencies]
