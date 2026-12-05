@@ -40,8 +40,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # Dependabot minor/patch PRs are squash-merged once the checks above pass; majors stay
-  # open for review.
+  # Every Dependabot PR, majors included, is squash-merged once the checks above pass.
   automerge:
     needs: [check, image]
     if: >-
@@ -54,11 +53,20 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - id: meta
-        uses: dependabot/fetch-metadata@v3
-      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.html_url }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: gh pr merge "$PR" --squash --delete-branch --match-head-commit "$HEAD"
+          MERGE_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          # GITHUB_TOKEN may not change workflow files, so an Actions update needs the
+          # DEPENDABOT_MERGE_TOKEN Dependabot secret; without it the PR stays open.
+          if [[ $BRANCH == dependabot/github_actions/* ]]; then
+            if [[ -z $MERGE_TOKEN ]]; then
+              echo "::notice::Actions update left open: no DEPENDABOT_MERGE_TOKEN secret"
+              exit 0
+            fi
+            export GH_TOKEN=$MERGE_TOKEN
+          fi
+          gh pr merge "$PR" --squash --delete-branch --match-head-commit "$HEAD"
