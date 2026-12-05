@@ -39,26 +39,3 @@ jobs:
           tags: pawa-pipeline:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  # Dependabot minor/patch PRs are squash-merged once the checks above pass; majors stay
-  # open for review.
-  automerge:
-    needs: [check, image]
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - id: meta
-        uses: dependabot/fetch-metadata@v3
-      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.html_url }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: gh pr merge "$PR" --squash --delete-branch --match-head-commit "$HEAD"
