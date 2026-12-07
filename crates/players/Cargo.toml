@@ -23,7 +23,7 @@ path = "src/main.rs"
 azalea = { git = "https://github.com/azalea-rs/azalea", rev = "6249c295" }
 # Sub-crates from the same rev: the azalea facade does not re-export the protocol packet
 # enums (world-age via ClientboundSetTime) or the entity Physics component at its root.
-azalea-protocol = { git = "https://github.com/azalea-rs/azalea", rev = "6249c295" }
+azalea-protocol = { git = "https://github.com/azalea-rs/azalea", rev = "d3f0ed613c07c9dcf6046271a6b721553ac39034" }
 azalea-entity = { git = "https://github.com/azalea-rs/azalea", rev = "6249c295" }
 tokio = { version = "1", features = ["full"] }
 serde_json = "1"
