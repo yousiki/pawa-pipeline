@@ -1,0 +1,10 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "azalea is the Minecraft version anchor (see crates/players/Cargo.toml): it must match MC_VERSION and the server/render mods in docker/Dockerfile, so it is bumped by hand together with them.",
+      "matchPackageNames": ["/^azalea(-.*)?$/"],
+      "enabled": false
+    }
+  ]
+}
