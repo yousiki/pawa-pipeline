@@ -527,7 +527,7 @@ fn merge_separation(parts: &[SwarmSummary]) -> SeparationMetrics {
     let evaluated = sum(|metrics| metrics.evaluated_player_frames);
     let crowd = sum(|metrics| metrics.crowd_frame_count);
     let overlap = sum(|metrics| metrics.overlap_frame_count);
-    let ratio = |count: u64| (evaluated > 0).then(|| count as f64 / evaluated as f64);
+    let ratio = |count: u64| (evaluated > 0).then_some(count as f64 / evaluated as f64);
     SeparationMetrics {
         crowd_frame_count: crowd,
         crowd_frame_ratio: ratio(crowd),
