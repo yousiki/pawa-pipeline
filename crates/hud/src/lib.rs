@@ -92,11 +92,15 @@ pub fn render_hud(job: &HudJob) -> Result<HudStats> {
     }
     let full_scale = overlay::camera_full_scale(&rows);
 
-    let mut options = usvg::Options {
+    let options = usvg::Options {
         font_family: "DejaVu Sans".to_string(),
         ..usvg::Options::default()
     };
-    options.fontdb_mut().load_system_fonts();
+    let fonts = usvg::FontdbResolver::system();
+    let resolvers = usvg::Resolvers {
+        font: &fonts,
+        ..usvg::Resolvers::default()
+    };
 
     let video = path_str(job.video)?;
     let out = path_str(job.out)?;
@@ -157,7 +161,7 @@ pub fn render_hud(job: &HudJob) -> Result<HudStats> {
             stats.cache_hits += 1;
             &cache[&key]
         } else {
-            let panel = rasterize(&key, &options, panel_w, panel_h)?;
+            let panel = rasterize(&key, &options, &resolvers, panel_w, panel_h)?;
             if cache.len() < CACHE_CAP {
                 cache.entry(key).or_insert(panel)
             } else {
@@ -167,7 +171,7 @@ pub fn render_hud(job: &HudJob) -> Result<HudStats> {
         composite(&mut pixels, width, height, panel, margin, origin_y);
 
         let dial = overlay::dynamic_layer(row, full_scale);
-        let dial = rasterize(&dial, &options, panel_w, panel_h)?;
+        let dial = rasterize(&dial, &options, &resolvers, panel_w, panel_h)?;
         composite(&mut pixels, width, height, &dial, margin, origin_y);
 
         // The encoder needs the true frame size, which only a decoded frame can give, so it starts
@@ -230,8 +234,14 @@ fn panel_size(video_width: u32) -> (u32, u32) {
 }
 
 /// Parse an SVG document and render it into a fresh RGBA pixmap of the requested pixel size.
-fn rasterize(svg: &str, options: &usvg::Options, width: u32, height: u32) -> Result<Pixmap> {
-    let tree = usvg::Tree::from_str(svg, options).context("parsing the HUD SVG")?;
+fn rasterize(
+    svg: &str,
+    options: &usvg::Options,
+    resolvers: &usvg::Resolvers,
+    width: u32,
+    height: u32,
+) -> Result<Pixmap> {
+    let tree = usvg::Tree::from_str(svg, options, resolvers).context("parsing the HUD SVG")?;
     let mut pixmap = Pixmap::new(width, height)
         .with_context(|| format!("allocating a {width}x{height} HUD pixmap"))?;
     let scale = Transform::from_scale(
@@ -402,8 +412,12 @@ mod tests {
     /// a blank panel rather than an error the viewer would notice.
     #[test]
     fn both_layers_rasterize_to_a_non_empty_panel() {
-        let mut options = usvg::Options::default();
-        options.fontdb_mut().load_system_fonts();
+        let options = usvg::Options::default();
+        let fonts = usvg::FontdbResolver::system();
+        let resolvers = usvg::Resolvers {
+            font: &fonts,
+            ..usvg::Resolvers::default()
+        };
 
         let sample = SolarisAction {
             forward: true,
@@ -422,7 +436,7 @@ mod tests {
             overlay::dynamic_layer(&row(Some(sample)), 3.6),
             overlay::dynamic_layer(&row(None), 3.6),
         ] {
-            let pixmap = rasterize(&svg, &options, width, height).expect("rasterize");
+            let pixmap = rasterize(&svg, &options, &resolvers, width, height).expect("rasterize");
             assert_eq!((pixmap.width(), pixmap.height()), (width, height));
             assert!(
                 pixmap.data().as_chunks::<4>().0.iter().any(|px| px[3] > 0),
