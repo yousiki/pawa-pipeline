@@ -3,7 +3,19 @@
   "packageRules": [
     {
       "description": "azalea is the Minecraft version anchor (see crates/players/Cargo.toml): it must match MC_VERSION and the server/render mods in docker/Dockerfile, so it is bumped by hand together with them.",
-      "matchPackageNames": ["/^azalea(-.*)?$/"],
+      "matchPackageNames": [
+        "/^azalea(-.*)?$/"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The nightly in rust-toolchain.toml is the one the pinned azalea rev builds on (newer nightlies fail in azalea-core); bump it together with azalea.",
+      "matchDepTypes": [
+        "toolchain"
+      ],
+      "matchDepNames": [
+        "rust"
+      ],
       "enabled": false
     }
   ]
