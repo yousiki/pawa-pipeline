@@ -20,7 +20,7 @@ tracing = "0.1"
 # 4 GB JVM holding the lane's display forever. Default features are off because they are the Windows
 # (job-object, creation-flags) and Tokio (kill-on-drop) halves of the crate; this stage is
 # synchronous and Linux-only, so `std` + `process-group` is the whole surface used.
-process-wrap = { version = "9", default-features = false, features = [
+process-wrap = { version = "11", default-features = false, features = [
     "std",
     "process-group",
     "tracing",
